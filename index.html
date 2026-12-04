@@ -66,6 +66,12 @@
 </head>
 <body class="bg-crema text-espresso antialiased selection:bg-caramelo selection:text-white pb-24">
 
+    <!-- NOTIFICACIÓN TOAST FLOTANTE -->
+    <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2.5 bg-espresso text-crema px-4 py-3 rounded-2xl shadow-xl border border-espresso-light text-xs sm:text-sm font-semibold transition-all">
+        <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="toast-message">Cambios guardados correctamente</span>
+    </div>
+
     <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
     <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-crema-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
@@ -88,9 +94,9 @@
 
             <!-- Acciones Rápidas -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="https://wa.me/50431618719" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-espresso bg-white border border-crema-200 hover:border-caramelo px-3 py-2 rounded-full transition">
+                <a id="header-wa-link" href="https://wa.me/50431618719" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-espresso bg-white border border-crema-200 hover:border-caramelo px-3 py-2 rounded-full transition">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>+504 3161-8719</span>
+                    <span id="header-wa-text">+504 3161-8719</span>
                 </a>
                 <button type="button" onclick="toggleOrderDrawer(true)" class="relative inline-flex items-center gap-2 bg-espresso text-white px-4 py-2.5 rounded-full text-sm font-semibold shadow-sm hover:bg-espresso-light transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-caramelo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +110,7 @@
         </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL: SOLO EL MENÚ DE ENTRADA -->
+    <!-- CONTENIDO PRINCIPAL: MENÚ DE ENTRADA -->
     <main class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8">
         
         <!-- Encabezado Compacto del Menú -->
@@ -154,7 +160,7 @@
                 </div>
             </div>
 
-            <!-- Grid de Tarjetas de Producto: 2 columnas en móvil para ver 4-6 platos por pantalla -->
+            <!-- Grid de Tarjetas de Producto -->
             <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                 <!-- Se renderiza dinámicamente con JS -->
             </div>
@@ -170,7 +176,7 @@
     <!-- FONDO OSCURO DEL PANEL LATERAL -->
     <div id="order-drawer-backdrop" onclick="toggleOrderDrawer(false)" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm"></div>
 
-    <!-- PANEL LATERAL DESLIZABLE: "TU PEDIDO" (OCULTO DE ENTRADA) -->
+    <!-- PANEL LATERAL DESLIZABLE: "TU PEDIDO" -->
     <aside id="seccion-pedido" aria-label="Panel de pedido" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-crema-200 flex flex-col">
         
         <!-- Cabecera del Panel -->
@@ -295,23 +301,32 @@
                     <span>Generar Pedido por WhatsApp</span>
                 </button>
                 <p class="text-[11px] text-center text-espresso-muted mt-2.5">
-                    Se abrirá WhatsApp (+504 3161-8719) con tu pedido listo para enviar.
+                    Se abrirá WhatsApp (<span id="drawer-wa-text">+504 3161-8719</span>) con tu pedido listo para enviar.
                 </p>
             </div>
 
         </div>
     </aside>
 
-    <!-- PIE DE PÁGINA -->
-    <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-crema-200 text-center sm:flex sm:items-center sm:justify-between text-xs text-espresso-muted">
-        <p class="font-semibold text-espresso">Dolce Gusto Caffè • San Marcos de Colón (@dolcegustocaffe_)</p>
-        <p class="mt-1 sm:mt-0">
-            Pedidos directos por WhatsApp: 
-            <a href="https://wa.me/50431618719" target="_blank" rel="noopener noreferrer" class="font-bold text-caramelo hover:underline">+504 3161-8719</a>
-        </p>
+    <!-- PIE DE PÁGINA CON ACCESO DISCRETO AL PANEL ADMIN -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-crema-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-espresso-muted">
+        <p class="font-semibold text-espresso text-center sm:text-left">Dolce Gusto Caffè • San Marcos de Colón (@dolcegustocaffe_)</p>
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <p>
+                Pedidos WhatsApp: 
+                <a id="footer-wa-link" href="https://wa.me/50431618719" target="_blank" rel="noopener noreferrer" class="font-bold text-caramelo hover:underline">
+                    <span id="footer-wa-text">+504 3161-8719</span>
+                </a>
+            </p>
+            <span class="text-crema-200">|</span>
+            <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-crema-100 border border-crema-200 text-espresso-muted hover:text-espresso font-semibold transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-caramelo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Administrar</span>
+            </button>
+        </div>
     </footer>
 
-    <!-- BARRA FLOTANTE INFERIOR (aparece al agregar artículos para abrir el pedido) -->
+    <!-- BARRA FLOTANTE INFERIOR -->
     <div id="mobile-floating-bar" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-30">
         <button type="button" onclick="toggleOrderDrawer(true)" class="w-full bg-espresso hover:bg-espresso-light text-white px-5 py-3.5 rounded-2xl shadow-xl border border-espresso-light flex items-center justify-between transition">
             <div class="flex items-center gap-3">
@@ -330,7 +345,7 @@
             </div>
             <h3 class="font-serif text-xl font-bold text-espresso">¡Mensaje de pedido listo!</h3>
             <p class="text-xs sm:text-sm text-espresso-muted mt-1">
-                Si WhatsApp no se abrió automáticamente hacia <strong>+504 3161-8719</strong>, usa el botón de abajo o copia el texto del pedido.
+                Si WhatsApp no se abrió automáticamente hacia <strong id="modal-wa-text">+504 3161-8719</strong>, usa el botón de abajo o copia el texto del pedido.
             </p>
             <pre id="modal-order-preview" class="mt-4 p-3.5 bg-crema rounded-2xl border border-crema-200 text-xs text-espresso whitespace-pre-wrap font-sans max-h-48 overflow-y-auto"></pre>
             <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
@@ -347,12 +362,293 @@
         </div>
     </div>
 
-    <script>
-        // Número oficial de WhatsApp de Dolce Gusto Caffè (+504 3161-8719)
-        const WHATSAPP_CAFE = "50431618719";
+    <!-- =========================================================================
+         MODAL 1: ACCESO PIN DE ADMINISTRADOR
+         ========================================================================= -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-[60] bg-espresso/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-crema-200">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-caramelo-soft text-caramelo-dark flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-lg font-bold text-espresso leading-tight">Acceso Administrador</h3>
+                        <p class="text-[11px] text-espresso-muted">Dolce Gusto Caffè</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminPinModal()" class="w-8 h-8 rounded-full bg-crema hover:bg-crema-200 text-espresso flex items-center justify-center transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
 
-        // Catálogo real inspirado en Dolce Gusto Caffè (precios en Lempiras) con fotografías gastronómicas
-        const MENU_ITEMS = [
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <div>
+                    <label for="admin-pin-input" class="block text-xs font-semibold text-espresso mb-1.5">Ingresa el PIN de seguridad</label>
+                    <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="10" placeholder="••••" 
+                           class="w-full px-4 py-3 bg-crema border border-crema-200 rounded-2xl text-center text-lg font-bold tracking-[0.4em] text-espresso focus:outline-none focus:bg-white focus:border-caramelo transition">
+                    <p id="admin-pin-error" class="hidden text-xs text-red-600 mt-1.5 font-medium text-center">PIN incorrecto. Intenta nuevamente.</p>
+                </div>
+                <button type="submit" class="w-full py-3 bg-espresso hover:bg-espresso-light text-white font-bold text-sm rounded-2xl shadow-sm transition">
+                    Ingresar al Panel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 2: PANEL DE ADMINISTRADOR COMPLETO
+         ========================================================================= -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-[60] bg-espresso/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-crema rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-crema-200 overflow-hidden">
+            
+            <!-- Cabecera del Panel Admin -->
+            <div class="bg-espresso text-crema px-5 sm:px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-caramelo text-white flex items-center justify-center font-bold">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-serif text-lg sm:text-xl font-bold leading-tight">Panel de Administración</h2>
+                        <p class="text-[11px] text-crema-200">Gestiona menú, disponibilidad y teléfono de pedidos</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-xl bg-espresso-light hover:bg-caramelo text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <span>Cerrar</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <!-- Pestañas de Navegación del Admin -->
+            <div class="bg-white border-b border-crema-200 px-4 sm:px-6 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+                <button type="button" id="admin-tab-btn-menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-caramelo text-espresso whitespace-nowrap transition">
+                    🍽️ Administrar Menú (<span id="admin-menu-count">0</span>)
+                </button>
+                <button type="button" id="admin-tab-btn-config" onclick="switchAdminTab('config')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-espresso-muted hover:text-espresso whitespace-nowrap transition">
+                    📱 Teléfono y Seguridad
+                </button>
+                <button type="button" id="admin-tab-btn-backup" onclick="switchAdminTab('backup')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-espresso-muted hover:text-espresso whitespace-nowrap transition">
+                    💾 Respaldo JSON
+                </button>
+            </div>
+
+            <!-- Contenido Desplazable de Pestañas -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+
+                <!-- =========================================================
+                     PESTAÑA 2 (ACTIVA POR DEFECTO): ADMINISTRAR MENÚ (CRUD)
+                     ========================================================= -->
+                <div id="admin-tab-menu" class="space-y-6">
+                    
+                    <!-- Formulario Crear / Editar Producto -->
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-crema-200 shadow-xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="admin-form-title" class="font-serif text-base sm:text-lg font-bold text-espresso">➕ Agregar Nuevo Platillo o Bebida</h3>
+                            <button type="button" id="btn-cancel-edit" onclick="resetProductForm()" class="hidden text-xs font-bold text-caramelo-dark hover:underline">
+                                Cancelar edición
+                            </button>
+                        </div>
+
+                        <form id="admin-product-form" onsubmit="saveProductFromForm(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
+                            <input type="hidden" id="prod-id">
+
+                            <!-- Nombre -->
+                            <div class="md:col-span-6">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Nombre del producto *</label>
+                                <input type="text" id="prod-name" required placeholder="Ej. Frappé de Caramelo Salado" 
+                                       class="w-full px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Categoría *</label>
+                                <select id="prod-category" class="w-full px-3 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                                    <option value="combos">✨ Combos</option>
+                                    <option value="calientes">☕ Calientes</option>
+                                    <option value="frias">🥤 Frappés &amp; Frías</option>
+                                    <option value="desayunos">🍳 Salados</option>
+                                    <option value="reposteria">🍰 Postres</option>
+                                </select>
+                            </div>
+
+                            <!-- Precio -->
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Precio (Lempiras) *</label>
+                                <input type="number" id="prod-price" required min="1" step="1" placeholder="95" 
+                                       class="w-full px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                            </div>
+
+                            <!-- Emoji -->
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Emoji</label>
+                                <input type="text" id="prod-emoji" maxlength="4" value="☕" placeholder="☕" 
+                                       class="w-full px-3 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-center text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                            </div>
+
+                            <!-- Etiqueta Destacada -->
+                            <div class="md:col-span-4">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Etiqueta destacada (Opcional)</label>
+                                <input type="text" id="prod-tag" maxlength="22" placeholder="Ej. Nuevo, Favorito, Promoción" 
+                                       class="w-full px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                            </div>
+
+                            <!-- URL de Imagen + Vista Previa -->
+                            <div class="md:col-span-6">
+                                <label class="block text-xs font-semibold text-espresso mb-1">URL de Imagen (Opcional)</label>
+                                <div class="flex items-center gap-2.5">
+                                    <input type="url" id="prod-image" oninput="updateImagePreview()" placeholder="https://images.unsplash.com/..." 
+                                           class="flex-1 px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                                    <img id="prod-image-preview" src="https://placehold.co/120x120/2C1E16/FAF7F2?text=Vista" alt="Vista previa" 
+                                         class="w-11 h-11 rounded-xl object-cover border border-crema-200 shrink-0 bg-crema-100">
+                                </div>
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="md:col-span-9">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Descripción corta *</label>
+                                <input type="text" id="prod-desc" required placeholder="Ingredientes o presentación del platillo..." 
+                                       class="w-full px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                            </div>
+
+                            <!-- Botón Guardar -->
+                            <div class="md:col-span-3 flex items-end">
+                                <button type="submit" id="btn-save-product" class="w-full py-2.5 px-4 bg-caramelo hover:bg-caramelo-dark text-white font-bold text-sm rounded-xl shadow-sm transition">
+                                    Guardar Producto
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Lista Buscable de Productos Existentes -->
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-crema-200 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-serif text-base sm:text-lg font-bold text-espresso">Productos en el Menú</h3>
+                                <p class="text-xs text-espresso-muted">Activa/desactiva disponibilidad al instante o edita precios y detalles.</p>
+                            </div>
+                            <div class="relative sm:w-64">
+                                <input type="text" id="admin-search-input" oninput="renderAdminMenuList()" placeholder="Filtrar productos..." 
+                                       class="w-full pl-9 pr-3 py-2 bg-crema border border-crema-200 rounded-xl text-xs text-espresso focus:outline-none focus:border-caramelo">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-espresso-muted absolute left-3 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </div>
+                        </div>
+
+                        <div id="admin-products-list" class="divide-y divide-crema-200 border border-crema-200 rounded-2xl overflow-hidden">
+                            <!-- Renderizado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     PESTAÑA 1: CONFIGURACIÓN GENERAL (TELÉFONO Y PIN)
+                     ========================================================= -->
+                <div id="admin-tab-config" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-crema-200 shadow-xs space-y-5">
+                        <div>
+                            <h3 class="font-serif text-lg font-bold text-espresso">📱 Número de WhatsApp para Pedidos</h3>
+                            <p class="text-xs sm:text-sm text-espresso-muted mt-1">
+                                Todos los pedidos generados por tus clientes se enviarán directamente a este número. Incluye el código de país (ej. <strong>504</strong> para Honduras) sin signos ni espacios.
+                            </p>
+                        </div>
+
+                        <form onsubmit="saveGeneralConfig(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="cfg-whatsapp" class="block text-xs font-bold text-espresso mb-1.5">Número de WhatsApp (solo dígitos) *</label>
+                                    <input type="tel" id="cfg-whatsapp" required placeholder="50431618719" 
+                                           class="w-full px-4 py-3 bg-crema border border-crema-200 rounded-xl text-sm font-bold text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                                    <p class="text-[11px] text-espresso-muted mt-1">Vista previa: <span id="cfg-wa-preview" class="font-bold text-caramelo">+504 3161-8719</span></p>
+                                </div>
+
+                                <div>
+                                    <label for="cfg-pin" class="block text-xs font-bold text-espresso mb-1.5">PIN de Administrador (4 a 8 dígitos) *</label>
+                                    <input type="text" id="cfg-pin" required minlength="4" maxlength="8" inputmode="numeric" placeholder="1234" 
+                                           class="w-full px-4 py-3 bg-crema border border-crema-200 rounded-xl text-sm font-bold text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                                    <p class="text-[11px] text-espresso-muted mt-1">PIN utilizado para abrir este panel de control.</p>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-crema-200">
+                                <button type="submit" class="px-6 py-3 bg-espresso hover:bg-espresso-light text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition">
+                                    Guardar Configuración
+                                </button>
+                                <button type="button" onclick="confirmRestoreDefaultMenu()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs rounded-xl transition">
+                                    Restaurar menú original de fábrica
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- =========================================================
+                     PESTAÑA 3: RESPALDO (EXPORTAR / IMPORTAR JSON)
+                     ========================================================= -->
+                <div id="admin-tab-backup" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-crema-200 shadow-xs space-y-4">
+                        <div>
+                            <h3 class="font-serif text-lg font-bold text-espresso">💾 Exportar o Importar Menú y Configuración</h3>
+                            <p class="text-xs sm:text-sm text-espresso-muted mt-1">
+                                Como los cambios se guardan en este navegador, usa esta herramienta para respaldar tu menú o pasarlo a otro teléfono o computadora.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="downloadBackupJson()" class="px-4 py-2.5 bg-caramelo hover:bg-caramelo-dark text-white font-bold text-xs rounded-xl transition">
+                                ⬇️ Descargar Archivo .JSON
+                            </button>
+                            <button type="button" onclick="copyBackupJson()" class="px-4 py-2.5 bg-crema hover:bg-crema-200 text-espresso border border-crema-200 font-bold text-xs rounded-xl transition">
+                                📋 Copiar Código JSON
+                            </button>
+                        </div>
+
+                        <div>
+                            <label for="backup-json-textarea" class="block text-xs font-bold text-espresso mb-1.5">Datos JSON actuales (puedes pegar aquí un respaldo para restaurarlo):</label>
+                            <textarea id="backup-json-textarea" rows="8" class="w-full p-3.5 bg-crema border border-crema-200 rounded-2xl text-xs font-mono text-espresso focus:outline-none focus:bg-white focus:border-caramelo"></textarea>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="button" onclick="importBackupJson()" class="px-5 py-2.5 bg-espresso hover:bg-espresso-light text-white font-bold text-xs sm:text-sm rounded-xl transition">
+                                ⬆️ Importar y Aplicar JSON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN window.confirm) -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 z-[70] bg-espresso/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-crema-200 space-y-4">
+            <h4 id="confirm-modal-title" class="font-serif text-lg font-bold text-espresso">¿Confirmar acción?</h4>
+            <p id="confirm-modal-desc" class="text-xs sm:text-sm text-espresso-muted">Esta acción actualizará los datos guardados.</p>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeCustomConfirm()" class="px-4 py-2.5 bg-crema hover:bg-crema-200 text-espresso font-bold text-xs rounded-xl transition">
+                    Cancelar
+                </button>
+                <button type="button" id="confirm-modal-action-btn" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Claves de almacenamiento local
+        const STORAGE_KEYS = {
+            MENU: "dolce_gusto_menu_v1",
+            CONFIG: "dolce_gusto_config_v1"
+        };
+
+        // Configuración por defecto
+        const DEFAULT_CONFIG = {
+            whatsapp: "50431618719",
+            pin: "1234"
+        };
+
+        // Catálogo base original de Dolce Gusto Caffè
+        const DEFAULT_MENU_ITEMS = [
             // COMBOS & ESPECIALES
             {
                 id: "combo-frappe-cheesecake",
@@ -361,6 +657,7 @@
                 price: 160,
                 emoji: "🍓",
                 tag: "Combo Estrella",
+                available: true,
                 image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80",
                 desc: "Tu frappé favorito (Oreo, Caramelo o Fresa) acompañado de una porción de Cheesecake."
             },
@@ -371,6 +668,7 @@
                 price: 160,
                 emoji: "🍋",
                 tag: "Combo Dulce",
+                available: true,
                 image: "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=800&q=80",
                 desc: "Frappé cremoso a elección acompañado de una rebanada fresca de Pie de Limón."
             },
@@ -381,6 +679,7 @@
                 price: 90,
                 emoji: "🥕",
                 tag: "Promoción",
+                available: true,
                 image: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=800&q=80",
                 desc: "Capuchino caliente con arte latte y una deliciosa porción de torta casera de zanahoria."
             },
@@ -391,6 +690,7 @@
                 price: 160,
                 emoji: "🥐",
                 tag: "Promoción",
+                available: true,
                 image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
                 desc: "Frappé natural de fresa con crema batida + croissant recién horneado (dulce o salado)."
             },
@@ -401,6 +701,7 @@
                 price: 380,
                 emoji: "🎁",
                 tag: "Para Regalar",
+                available: true,
                 image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=800&q=80",
                 desc: "Incluye Bagel, sándwich de jamón y queso, fruta fresca, postre, bebida y dedicatoria."
             },
@@ -413,6 +714,7 @@
                 price: 25,
                 emoji: "☕",
                 tag: "Clásico",
+                available: true,
                 image: "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80",
                 desc: "Café recién colado de altura, ideal para acompañar nacatamales o pan dulce."
             },
@@ -423,6 +725,7 @@
                 price: 55,
                 emoji: "☕",
                 tag: "Favorito",
+                available: true,
                 image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80",
                 desc: "Espresso aromático con leche vaporizada cremosa y toque de canela o cacao."
             },
@@ -433,6 +736,7 @@
                 price: 85,
                 emoji: "🥃",
                 tag: "Especial",
+                available: true,
                 image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
                 desc: "Nuestro café de especialidad fusionado con crema irlandesa Baileys."
             },
@@ -443,6 +747,7 @@
                 price: 65,
                 emoji: "🍫",
                 tag: "Cremoso",
+                available: true,
                 image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=80",
                 desc: "Chocolate caliente artesanal coronado con mini malvaviscos y sirope de chocolate."
             },
@@ -455,6 +760,7 @@
                 price: 85,
                 emoji: "🍓",
                 tag: "Top Ventas",
+                available: true,
                 image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80",
                 desc: "Refrescante granizado de fresa natural con crema batida, jalea y barquillo."
             },
@@ -465,6 +771,7 @@
                 price: 90,
                 emoji: "🥤",
                 tag: "Favorito",
+                available: true,
                 image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80",
                 desc: "Frappé de café con galleta Oreo triturada, crema chantilly y salsa de caramelo."
             },
@@ -475,6 +782,7 @@
                 price: 75,
                 emoji: "🧊",
                 tag: "",
+                available: true,
                 image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80",
                 desc: "Doble carga de espresso sobre hielo y leche fría cremosa."
             },
@@ -485,6 +793,7 @@
                 price: 75,
                 emoji: "🧋",
                 tag: "Refrescante",
+                available: true,
                 image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80",
                 desc: "Hielo frappé mezclado con café intenso y un toque dulce."
             },
@@ -497,6 +806,7 @@
                 price: 120,
                 emoji: "🍳",
                 tag: "Completo",
+                available: true,
                 image: "https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=800&q=80",
                 desc: "Huevo al gusto, frijoles fritos, plátano maduro, chorizo, queso, mantequilla y aguacate."
             },
@@ -507,6 +817,7 @@
                 price: 40,
                 emoji: "🫔",
                 tag: "Tradicional",
+                available: true,
                 image: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=800&q=80",
                 desc: "Receta casera tradicional envuelto en hoja de plátano, servido calientito con limón."
             },
@@ -517,6 +828,7 @@
                 price: 110,
                 emoji: "🧀",
                 tag: "De la Casa",
+                available: true,
                 image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=800&q=80",
                 desc: "Totopos crujientes bañados en salsa de la casa con pollo y abundante queso derretido."
             },
@@ -527,6 +839,7 @@
                 price: 85,
                 emoji: "🥯",
                 tag: "Recién hecho",
+                available: true,
                 image: "https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80",
                 desc: "Pan bagel con semillas de ajonjolí relleno de jamón, huevo y queso derretido."
             },
@@ -537,6 +850,7 @@
                 price: 75,
                 emoji: "🥐",
                 tag: "",
+                available: true,
                 image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
                 desc: "Croissant hojaldrado tibio relleno de jamón y queso crema / mozzarella."
             },
@@ -547,6 +861,7 @@
                 price: 95,
                 emoji: "🌮",
                 tag: "Antojito",
+                available: true,
                 image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
                 desc: "Tacos dorados servidos con repollo, encurtido, salsa de la casa, queso y aderezo."
             },
@@ -557,6 +872,7 @@
                 price: 125,
                 emoji: "🍔",
                 tag: "",
+                available: true,
                 image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
                 desc: "Carne jugosa con queso, vegetales frescos y porción de papas fritas crujientes."
             },
@@ -569,6 +885,7 @@
                 price: 85,
                 emoji: "🍰",
                 tag: "Imperdible",
+                available: true,
                 image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=80",
                 desc: "Cremoso cheesecake artesanal bañado en salsa de fresas naturales."
             },
@@ -579,6 +896,7 @@
                 price: 80,
                 emoji: "🍋",
                 tag: "Fresco",
+                available: true,
                 image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80",
                 desc: "Capas suaves con crema cítrica de limón y ralladura fresca."
             },
@@ -589,12 +907,23 @@
                 price: 45,
                 emoji: "🍮",
                 tag: "Casero",
+                available: true,
                 image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80",
                 desc: "Postre frío cremoso en presentación individual con canela o galleta."
             }
         ];
 
-        // Estado global
+        const CATEGORY_LABELS = {
+            combos: "✨ Combos",
+            calientes: "☕ Calientes",
+            frias: "🥤 Frappés & Frías",
+            desayunos: "🍳 Salados",
+            reposteria: "🍰 Postres"
+        };
+
+        // Estado dinámico cargado desde localStorage
+        let appConfig = { ...DEFAULT_CONFIG };
+        let menuItems = [];
         let cart = {};
         let currentCategory = "todos";
         let searchQuery = "";
@@ -602,7 +931,117 @@
         let lastGeneratedMessage = "";
 
         /**
-         * Abre o cierra el panel lateral de pedido (oculto de entrada)
+         * Carga configuración y menú desde localStorage con fallback seguro
+         */
+        function loadAppState() {
+            try {
+                const savedConfig = localStorage.getItem(STORAGE_KEYS.CONFIG);
+                if (savedConfig) {
+                    const parsed = JSON.parse(savedConfig);
+                    appConfig = {
+                        whatsapp: String(parsed.whatsapp || DEFAULT_CONFIG.whatsapp).replace(/\D/g, ""),
+                        pin: String(parsed.pin || DEFAULT_CONFIG.pin)
+                    };
+                }
+            } catch (e) {
+                appConfig = { ...DEFAULT_CONFIG };
+            }
+
+            try {
+                const savedMenu = localStorage.getItem(STORAGE_KEYS.MENU);
+                if (savedMenu) {
+                    const parsedMenu = JSON.parse(savedMenu);
+                    if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
+                        menuItems = parsedMenu.map(item => ({
+                            ...item,
+                            available: item.available !== false
+                        }));
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Error leyendo menú guardado, usando catálogo inicial.");
+            }
+            menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+        }
+
+        function persistMenu() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(menuItems));
+            } catch (e) {
+                showToast("No se pudo guardar en el almacenamiento local", true);
+            }
+        }
+
+        function persistConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+            } catch (e) {
+                showToast("No se pudo guardar la configuración", true);
+            }
+        }
+
+        /**
+         * Formatea el número de WhatsApp para mostrarlo legible (ej. +504 3161-8719)
+         */
+        function formatPhoneDisplay(rawDigits) {
+            const digits = String(rawDigits || "").replace(/\D/g, "");
+            if (digits.length === 11 && digits.startsWith("504")) {
+                return `+504 ${digits.slice(3, 7)}-${digits.slice(7)}`;
+            }
+            if (digits.length > 4) {
+                return `+${digits.slice(0, 3)} ${digits.slice(3)}`;
+            }
+            return `+${digits}`;
+        }
+
+        /**
+         * Sincroniza todos los enlaces y textos visibles de WhatsApp en la interfaz
+         */
+        function syncWhatsAppUI() {
+            const cleanDigits = appConfig.whatsapp.replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
+            const formatted = formatPhoneDisplay(cleanDigits);
+            const waHref = `https://wa.me/${cleanDigits}`;
+
+            const headerLink = document.getElementById("header-wa-link");
+            const headerText = document.getElementById("header-wa-text");
+            const drawerText = document.getElementById("drawer-wa-text");
+            const footerLink = document.getElementById("footer-wa-link");
+            const footerText = document.getElementById("footer-wa-text");
+            const modalText = document.getElementById("modal-wa-text");
+
+            if (headerLink) headerLink.href = waHref;
+            if (headerText) headerText.textContent = formatted;
+            if (drawerText) drawerText.textContent = formatted;
+            if (footerLink) footerLink.href = waHref;
+            if (footerText) footerText.textContent = formatted;
+            if (modalText) modalText.textContent = formatted;
+        }
+
+        /**
+         * Muestra una notificación Toast no intrusiva
+         */
+        let toastTimeout = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById("toast-notification");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            iconEl.className = `w-2.5 h-2.5 rounded-full shrink-0 ${isError ? "bg-red-400" : "bg-emerald-400"}`;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3000);
+        }
+
+        /**
+         * Abre o cierra el panel lateral de pedido
          */
         window.toggleOrderDrawer = function(open) {
             const drawer = document.getElementById("seccion-pedido");
@@ -621,13 +1060,13 @@
         };
 
         /**
-         * Renderiza las tarjetas del menú filtradas por categoría y búsqueda
+         * Renderiza las tarjetas del menú público
          */
         function renderMenu() {
             const grid = document.getElementById("products-grid");
             const emptyState = document.getElementById("empty-search");
 
-            const filtered = MENU_ITEMS.filter(item => {
+            const filtered = menuItems.filter(item => {
                 const matchesCat = currentCategory === "todos" || item.category === currentCategory;
                 const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                       item.desc.toLowerCase().includes(searchQuery.toLowerCase());
@@ -642,39 +1081,48 @@
 
             emptyState.classList.add("hidden");
             grid.innerHTML = filtered.map(item => {
-                const qty = cart[item.id] || 0;
+                const isAvailable = item.available !== false;
+                const qty = isAvailable ? (cart[item.id] || 0) : 0;
                 const fallbackImg = `https://placehold.co/600x400/2C1E16/FAF7F2?text=${encodeURIComponent(item.name)}`;
+                const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+
                 return `
-                    <article class="group bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-crema-200 shadow-xs hover:shadow-lg hover:border-caramelo/50 transition-all duration-300 flex flex-col justify-between">
+                    <article class="group bg-white rounded-2xl sm:rounded-3xl overflow-hidden border border-crema-200 shadow-xs ${isAvailable ? 'hover:shadow-lg hover:border-caramelo/50' : 'opacity-75'} transition-all duration-300 flex flex-col justify-between">
                         <div>
-                            <!-- Fotografía gastronómica compacta en móvil -->
                             <div class="relative h-28 sm:h-44 w-full overflow-hidden bg-crema-100">
-                                <img src="${item.image}" alt="${item.name}" loading="lazy"
+                                <img src="${imgSrc}" alt="${item.name}" loading="lazy"
                                      onerror="this.onerror=null; this.src='${fallbackImg}';"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                     class="w-full h-full object-cover ${isAvailable ? 'group-hover:scale-105' : 'grayscale'} transition-transform duration-500">
                                 <div class="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent"></div>
-                                ${item.tag ? `
+                                ${!isAvailable ? `
+                                    <span class="absolute top-2 left-2 text-[9px] sm:text-[11px] font-bold px-2.5 py-0.5 sm:py-1 rounded-full bg-red-600 text-white shadow-xs">
+                                        Agotado
+                                    </span>
+                                ` : (item.tag ? `
                                     <span class="absolute top-2 left-2 text-[9px] sm:text-[11px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-white/95 backdrop-blur-xs text-espresso shadow-xs">
                                         ${item.tag}
                                     </span>
-                                ` : ''}
+                                ` : '')}
                                 <span class="absolute bottom-2 right-2 bg-espresso/90 backdrop-blur-xs text-crema font-serif font-bold text-xs sm:text-sm px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg shadow-xs">
                                     L ${item.price}
                                 </span>
                             </div>
 
-                            <!-- Nombre y descripción concisa (2 líneas máx en móvil) -->
                             <div class="p-2.5 sm:p-4 pb-1.5 sm:pb-2.5">
-                                <h3 class="font-serif text-[13px] sm:text-base font-bold text-espresso leading-snug line-clamp-2 group-hover:text-caramelo-dark transition-colors">
+                                <h3 class="font-serif text-[13px] sm:text-base font-bold text-espresso leading-snug line-clamp-2 ${isAvailable ? 'group-hover:text-caramelo-dark' : ''} transition-colors">
                                     ${item.name}
                                 </h3>
                                 <p class="text-[11px] sm:text-xs text-espresso-muted mt-1 leading-snug line-clamp-2">${item.desc}</p>
                             </div>
                         </div>
 
-                        <!-- Botón de acción ágil para teléfono -->
                         <div class="px-2.5 sm:px-4 pb-2.5 sm:pb-4 pt-1.5">
-                            ${qty === 0 ? `
+                            ${!isAvailable ? `
+                                <button type="button" disabled 
+                                        class="w-full py-1.5 sm:py-2 px-2.5 bg-crema-100 text-espresso-muted font-bold text-[11px] sm:text-xs rounded-xl border border-crema-200 cursor-not-allowed">
+                                    No disponible
+                                </button>
+                            ` : (qty === 0 ? `
                                 <button type="button" onclick="updateQuantity('${item.id}', 1)" 
                                         class="w-full py-1.5 sm:py-2 px-2.5 bg-crema hover:bg-espresso text-espresso hover:text-white font-bold text-[11px] sm:text-xs rounded-xl border border-crema-200 transition flex items-center justify-center gap-1 active:scale-95">
                                     <span>+ Agregar</span>
@@ -687,7 +1135,7 @@
                                     <button type="button" onclick="updateQuantity('${item.id}', 1)" aria-label="Agregar uno"
                                             class="w-7 h-6 sm:w-8 sm:h-7 rounded-lg bg-caramelo hover:bg-caramelo-dark flex items-center justify-center font-bold text-sm transition">+</button>
                                 </div>
-                            `}
+                            `)}
                         </div>
                     </article>
                 `;
@@ -698,6 +1146,9 @@
          * Actualiza la cantidad de un producto en el carrito
          */
         window.updateQuantity = function(productId, delta) {
+            const product = menuItems.find(p => p.id === productId);
+            if (!product || product.available === false) return;
+
             const currentQty = cart[productId] || 0;
             const nextQty = currentQty + delta;
 
@@ -722,7 +1173,7 @@
         };
 
         /**
-         * Renderiza el resumen de artículos y totales
+         * Renderiza el resumen de artículos y totales del carrito
          */
         function renderCart() {
             const container = document.getElementById("cart-items");
@@ -733,6 +1184,14 @@
             const floatBar = document.getElementById("mobile-floating-bar");
             const floatCount = document.getElementById("float-count");
             const floatTotal = document.getElementById("float-total");
+
+            // Limpia del carrito productos eliminados o marcados agotados
+            Object.keys(cart).forEach(id => {
+                const prod = menuItems.find(p => p.id === id);
+                if (!prod || prod.available === false) {
+                    delete cart[id];
+                }
+            });
 
             const entries = Object.entries(cart);
             let totalItems = 0;
@@ -754,7 +1213,7 @@
             }
 
             container.innerHTML = entries.map(([id, qty]) => {
-                const product = MENU_ITEMS.find(p => p.id === id);
+                const product = menuItems.find(p => p.id === id);
                 if (!product) return "";
                 const subtotal = product.price * qty;
                 totalItems += qty;
@@ -763,7 +1222,7 @@
                 return `
                     <div class="flex items-center justify-between gap-2 bg-crema p-3 rounded-2xl border border-crema-200">
                         <div class="min-w-0 flex-1">
-                            <p class="text-xs sm:text-sm font-bold text-espresso truncate">${product.emoji} ${product.name}</p>
+                            <p class="text-xs sm:text-sm font-bold text-espresso truncate">${product.emoji || '☕'} ${product.name}</p>
                             <p class="text-xs text-espresso-muted">L ${product.price} c/u • <span class="font-semibold text-caramelo-dark">L ${subtotal}</span></p>
                         </div>
                         <div class="flex items-center gap-1.5 bg-white rounded-xl p-1 border border-crema-200 shrink-0">
@@ -814,7 +1273,7 @@
         };
 
         /**
-         * Valida datos, construye el mensaje y lo abre en WhatsApp (+504 3161-8719)
+         * Valida datos, construye el mensaje y lo abre en el WhatsApp configurado
          */
         window.generateWhatsAppOrder = function() {
             const alertBox = document.getElementById("form-alert");
@@ -875,7 +1334,7 @@
 
             let total = 0;
             const itemsLines = entries.map(([id, qty]) => {
-                const item = MENU_ITEMS.find(p => p.id === id);
+                const item = menuItems.find(p => p.id === id);
                 const subtotal = item.price * qty;
                 total += subtotal;
                 return `• ${qty}x ${item.name} — L ${subtotal}`;
@@ -908,7 +1367,8 @@
 
             lastGeneratedMessage = messageLines.join("\n");
             const encodedText = encodeURIComponent(lastGeneratedMessage);
-            const waUrl = `https://wa.me/${WHATSAPP_CAFE}?text=${encodedText}`;
+            const targetPhone = appConfig.whatsapp.replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodedText}`;
 
             window.toggleOrderDrawer(false);
             document.getElementById("modal-order-preview").textContent = lastGeneratedMessage;
@@ -936,15 +1396,389 @@
             }, 2000);
         };
 
-        /**
-         * Cierra el modal de confirmación
-         */
         window.closeConfirmationModal = function() {
             document.getElementById("confirmation-modal").classList.add("hidden");
         };
 
+        /* =========================================================================
+           LÓGICA DEL PANEL DE ADMINISTRADOR
+           ========================================================================= */
+
+        window.openAdminGate = function() {
+            const pinInput = document.getElementById("admin-pin-input");
+            const pinError = document.getElementById("admin-pin-error");
+            pinInput.value = "";
+            pinError.classList.add("hidden");
+            document.getElementById("admin-pin-modal").classList.remove("hidden");
+            setTimeout(() => pinInput.focus(), 80);
+        };
+
+        window.closeAdminPinModal = function() {
+            document.getElementById("admin-pin-modal").classList.add("hidden");
+        };
+
+        window.verifyAdminPin = function(e) {
+            e.preventDefault();
+            const entered = document.getElementById("admin-pin-input").value.trim();
+            if (entered === appConfig.pin) {
+                closeAdminPinModal();
+                openAdminPanel();
+            } else {
+                const err = document.getElementById("admin-pin-error");
+                err.classList.remove("hidden");
+                document.getElementById("admin-pin-input").select();
+            }
+        };
+
+        window.openAdminPanel = function() {
+            // Cargar valores en pestaña de configuración
+            document.getElementById("cfg-whatsapp").value = appConfig.whatsapp;
+            document.getElementById("cfg-pin").value = appConfig.pin;
+            updateConfigWaPreview();
+
+            // Resetear formulario de producto y renderizar lista
+            resetProductForm();
+            renderAdminMenuList();
+            refreshBackupJsonField();
+
+            switchAdminTab("menu");
+            document.getElementById("admin-panel-modal").classList.remove("hidden");
+            document.body.classList.add("overflow-hidden");
+        };
+
+        window.closeAdminPanel = function() {
+            document.getElementById("admin-panel-modal").classList.add("hidden");
+            document.body.classList.remove("overflow-hidden");
+        };
+
+        window.switchAdminTab = function(tabName) {
+            const tabs = ["menu", "config", "backup"];
+            tabs.forEach(t => {
+                const section = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`admin-tab-btn-${t}`);
+                if (t === tabName) {
+                    section.classList.remove("hidden");
+                    btn.className = "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-caramelo text-espresso whitespace-nowrap transition";
+                } else {
+                    section.classList.add("hidden");
+                    btn.className = "admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-espresso-muted hover:text-espresso whitespace-nowrap transition";
+                }
+            });
+
+            if (tabName === "backup") {
+                refreshBackupJsonField();
+            }
+        };
+
+        /* --- PESTAÑA 1: CONFIGURACIÓN TELÉFONO Y PIN --- */
+        function updateConfigWaPreview() {
+            const val = document.getElementById("cfg-whatsapp").value;
+            document.getElementById("cfg-wa-preview").textContent = formatPhoneDisplay(val);
+        }
+
+        window.saveGeneralConfig = function(e) {
+            e.preventDefault();
+            const rawWa = document.getElementById("cfg-whatsapp").value.replace(/\D/g, "");
+            const newPin = document.getElementById("cfg-pin").value.trim();
+
+            if (rawWa.length < 8) {
+                showToast("Ingresa un número de WhatsApp válido (mínimo 8 dígitos)", true);
+                return;
+            }
+            if (newPin.length < 4) {
+                showToast("El PIN debe tener al menos 4 caracteres", true);
+                return;
+            }
+
+            appConfig.whatsapp = rawWa;
+            appConfig.pin = newPin;
+            persistConfig();
+            syncWhatsAppUI();
+            refreshBackupJsonField();
+            showToast("Teléfono de pedidos y seguridad actualizados");
+        };
+
+        /* --- PESTAÑA 2: CRUD DE PRODUCTOS --- */
+        window.updateImagePreview = function() {
+            const url = document.getElementById("prod-image").value.trim();
+            const preview = document.getElementById("prod-image-preview");
+            preview.src = url || "https://placehold.co/120x120/2C1E16/FAF7F2?text=Vista";
+            preview.onerror = () => {
+                preview.src = "https://placehold.co/120x120/2C1E16/FAF7F2?text=Error";
+            };
+        };
+
+        window.resetProductForm = function() {
+            document.getElementById("admin-product-form").reset();
+            document.getElementById("prod-id").value = "";
+            document.getElementById("prod-emoji").value = "☕";
+            document.getElementById("admin-form-title").textContent = "➕ Agregar Nuevo Platillo o Bebida";
+            document.getElementById("btn-save-product").textContent = "Guardar Producto";
+            document.getElementById("btn-cancel-edit").classList.add("hidden");
+            updateImagePreview();
+        };
+
+        window.editProduct = function(id) {
+            const item = menuItems.find(p => p.id === id);
+            if (!item) return;
+
+            document.getElementById("prod-id").value = item.id;
+            document.getElementById("prod-name").value = item.name;
+            document.getElementById("prod-category").value = item.category;
+            document.getElementById("prod-price").value = item.price;
+            document.getElementById("prod-emoji").value = item.emoji || "☕";
+            document.getElementById("prod-tag").value = item.tag || "";
+            document.getElementById("prod-image").value = item.image || "";
+            document.getElementById("prod-desc").value = item.desc;
+
+            document.getElementById("admin-form-title").textContent = `✏️ Editando: ${item.name}`;
+            document.getElementById("btn-save-product").textContent = "Actualizar Producto";
+            document.getElementById("btn-cancel-edit").classList.remove("hidden");
+            updateImagePreview();
+
+            document.getElementById("admin-product-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        window.saveProductFromForm = function(e) {
+            e.preventDefault();
+            const existingId = document.getElementById("prod-id").value.trim();
+            const name = document.getElementById("prod-name").value.trim();
+            const category = document.getElementById("prod-category").value;
+            const price = Math.max(1, Math.round(Number(document.getElementById("prod-price").value) || 0));
+            const emoji = document.getElementById("prod-emoji").value.trim() || "☕";
+            const tag = document.getElementById("prod-tag").value.trim();
+            const image = document.getElementById("prod-image").value.trim();
+            const desc = document.getElementById("prod-desc").value.trim();
+
+            if (!name || !price || !desc) return;
+
+            if (existingId) {
+                const idx = menuItems.findIndex(p => p.id === existingId);
+                if (idx !== -1) {
+                    menuItems[idx] = {
+                        ...menuItems[idx],
+                        name,
+                        category,
+                        price,
+                        emoji,
+                        tag,
+                        image,
+                        desc
+                    };
+                }
+                showToast("Producto actualizado correctamente");
+            } else {
+                const newItem = {
+                    id: "item-" + Date.now(),
+                    name,
+                    category,
+                    price,
+                    emoji,
+                    tag,
+                    image,
+                    desc,
+                    available: true
+                };
+                menuItems.unshift(newItem);
+                showToast("Nuevo producto agregado al menú");
+            }
+
+            persistMenu();
+            resetProductForm();
+            renderAdminMenuList();
+            renderMenu();
+            renderCart();
+        };
+
+        window.toggleProductAvailability = function(id) {
+            const item = menuItems.find(p => p.id === id);
+            if (!item) return;
+            item.available = !(item.available !== false);
+            persistMenu();
+            renderAdminMenuList();
+            renderMenu();
+            renderCart();
+            showToast(item.available ? `"${item.name}" marcado como Disponible` : `"${item.name}" marcado como Agotado`);
+        };
+
+        window.confirmDeleteProduct = function(id) {
+            const item = menuItems.find(p => p.id === id);
+            if (!item) return;
+
+            openCustomConfirm(
+                "Eliminar producto del menú",
+                `¿Seguro que deseas eliminar "${item.name}" permanentemente?`,
+                () => {
+                    menuItems = menuItems.filter(p => p.id !== id);
+                    delete cart[id];
+                    persistMenu();
+                    renderAdminMenuList();
+                    renderMenu();
+                    renderCart();
+                    showToast("Producto eliminado");
+                }
+            );
+        };
+
+        window.confirmRestoreDefaultMenu = function() {
+            openCustomConfirm(
+                "Restaurar menú original",
+                "Esto reemplazará los productos actuales por el catálogo original de Dolce Gusto Caffè. ¿Deseas continuar?",
+                () => {
+                    menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+                    persistMenu();
+                    renderAdminMenuList();
+                    renderMenu();
+                    renderCart();
+                    showToast("Menú original restaurado");
+                }
+            );
+        };
+
+        function renderAdminMenuList() {
+            const container = document.getElementById("admin-products-list");
+            const countSpan = document.getElementById("admin-menu-count");
+            const filterText = (document.getElementById("admin-search-input")?.value || "").toLowerCase();
+
+            countSpan.textContent = menuItems.length;
+
+            const filtered = menuItems.filter(item =>
+                item.name.toLowerCase().includes(filterText) ||
+                (CATEGORY_LABELS[item.category] || "").toLowerCase().includes(filterText)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-espresso-muted">No hay productos que coincidan con tu filtro.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isAvailable = item.available !== false;
+                const fallbackImg = `https://placehold.co/100x100/2C1E16/FAF7F2?text=${encodeURIComponent(item.emoji || '☕')}`;
+                return `
+                    <div class="p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-crema/50 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${item.image || fallbackImg}" onerror="this.onerror=null;this.src='${fallbackImg}';" alt="${item.name}" 
+                                 class="w-12 h-12 rounded-xl object-cover border border-crema-200 shrink-0 ${isAvailable ? '' : 'grayscale opacity-60'}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-bold text-xs sm:text-sm text-espresso truncate">${item.emoji || ''} ${item.name}</span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-crema border border-crema-200 text-espresso-muted">
+                                        ${CATEGORY_LABELS[item.category] || item.category}
+                                    </span>
+                                </div>
+                                <p class="text-xs font-serif font-bold text-caramelo-dark mt-0.5">L ${item.price}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 sm:gap-2 self-end sm:self-center shrink-0">
+                            <button type="button" onclick="toggleProductAvailability('${item.id}')" 
+                                    class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition ${isAvailable ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'}">
+                                ${isAvailable ? '● Disponible' : '○ Agotado'}
+                            </button>
+                            <button type="button" onclick="editProduct('${item.id}')" 
+                                    class="px-2.5 py-1.5 rounded-xl bg-crema hover:bg-crema-200 text-espresso text-[11px] font-bold border border-crema-200 transition">
+                                Editar
+                            </button>
+                            <button type="button" onclick="confirmDeleteProduct('${item.id}')" aria-label="Eliminar"
+                                    class="p-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* --- PESTAÑA 3: RESPALDO JSON --- */
+        function refreshBackupJsonField() {
+            const payload = {
+                config: appConfig,
+                menu: menuItems
+            };
+            const textarea = document.getElementById("backup-json-textarea");
+            if (textarea) {
+                textarea.value = JSON.stringify(payload, null, 2);
+            }
+        }
+
+        window.copyBackupJson = function() {
+            const textarea = document.getElementById("backup-json-textarea");
+            textarea.select();
+            document.execCommand("copy");
+            showToast("Respaldo JSON copiado al portapapeles");
+        };
+
+        window.downloadBackupJson = function() {
+            refreshBackupJsonField();
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(document.getElementById("backup-json-textarea").value);
+            const downloadAnchor = document.createElement("a");
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `dolce-gusto-respaldo-${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Archivo JSON descargado");
+        };
+
+        window.importBackupJson = function() {
+            try {
+                const raw = document.getElementById("backup-json-textarea").value.trim();
+                const parsed = JSON.parse(raw);
+
+                if (parsed.config && parsed.config.whatsapp) {
+                    appConfig.whatsapp = String(parsed.config.whatsapp).replace(/\D/g, "");
+                    if (parsed.config.pin) {
+                        appConfig.pin = String(parsed.config.pin);
+                    }
+                    persistConfig();
+                    syncWhatsAppUI();
+                    document.getElementById("cfg-whatsapp").value = appConfig.whatsapp;
+                    document.getElementById("cfg-pin").value = appConfig.pin;
+                }
+
+                if (Array.isArray(parsed.menu) && parsed.menu.length > 0) {
+                    menuItems = parsed.menu;
+                    persistMenu();
+                    renderAdminMenuList();
+                    renderMenu();
+                    renderCart();
+                } else {
+                    throw new Error("Formato de menú inválido");
+                }
+
+                showToast("Respaldo importado y aplicado exitosamente");
+            } catch (err) {
+                showToast("Error: el texto JSON no es válido", true);
+            }
+        };
+
+        /* --- MODAL DE CONFIRMACIÓN PERSONALIZADO --- */
+        let pendingConfirmCallback = null;
+        function openCustomConfirm(title, desc, onConfirm) {
+            document.getElementById("confirm-modal-title").textContent = title;
+            document.getElementById("confirm-modal-desc").textContent = desc;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById("custom-confirm-modal").classList.remove("hidden");
+        }
+
+        window.closeCustomConfirm = function() {
+            document.getElementById("custom-confirm-modal").classList.add("hidden");
+            pendingConfirmCallback = null;
+        };
+
+        document.getElementById("confirm-modal-action-btn").addEventListener("click", () => {
+            if (typeof pendingConfirmCallback === "function") {
+                pendingConfirmCallback();
+            }
+            closeCustomConfirm();
+        });
+
         // Inicialización de eventos
         document.addEventListener("DOMContentLoaded", () => {
+            loadAppState();
+            syncWhatsAppUI();
+
             document.querySelectorAll(".cat-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
                     document.querySelectorAll(".cat-btn").forEach(b => {
@@ -960,6 +1794,8 @@
                 searchQuery = e.target.value;
                 renderMenu();
             });
+
+            document.getElementById("cfg-whatsapp").addEventListener("input", updateConfigWaPreview);
 
             renderMenu();
             renderCart();
