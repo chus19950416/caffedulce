@@ -12,8 +12,6 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Cliente oficial Supabase JS v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -56,7 +54,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Control limpio de apertura/cierre del panel de pedido */
         #seccion-pedido {
             transform: translateX(100%);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -69,9 +66,9 @@
 <body class="bg-crema text-espresso antialiased selection:bg-caramelo selection:text-white pb-24">
 
     <!-- NOTIFICACIÓN TOAST FLOTANTE -->
-    <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] hidden items-center gap-2.5 bg-espresso text-crema px-4 py-3 rounded-2xl shadow-xl border border-espresso-light text-xs sm:text-sm font-semibold transition-all">
+    <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-[80] hidden items-center gap-2.5 bg-espresso text-crema px-4 py-3 rounded-2xl shadow-xl border border-espresso-light text-xs sm:text-sm font-semibold max-w-[92vw]">
         <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="toast-message">Cambios guardados correctamente</span>
+        <span id="toast-message">Cambios guardados en la nube</span>
     </div>
 
     <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
@@ -162,14 +159,14 @@
                 </div>
             </div>
 
-            <!-- Indicador sutil de carga desde la nube -->
-            <div id="menu-loading-bar" class="hidden mb-4 bg-white border border-crema-200 rounded-2xl px-4 py-3 flex items-center justify-center gap-2.5 text-xs font-semibold text-espresso-muted shadow-xs">
-                <span class="w-4 h-4 border-2 border-caramelo border-t-transparent rounded-full animate-spin"></span>
-                <span>Sincronizando menú actualizado de Dolce Gusto Caffè...</span>
+            <!-- Indicador de carga inicial -->
+            <div id="menu-loading" class="bg-white rounded-3xl p-10 text-center border border-crema-200">
+                <div class="w-8 h-8 border-4 border-caramelo border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="font-serif text-base font-bold text-espresso">Cargando menú actualizado...</p>
             </div>
 
             <!-- Grid de Tarjetas de Producto -->
-            <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+            <div id="products-grid" class="hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                 <!-- Se renderiza dinámicamente con JS -->
             </div>
 
@@ -316,7 +313,7 @@
         </div>
     </aside>
 
-    <!-- PIE DE PÁGINA CON ACCESO DISCRETO AL PANEL ADMIN -->
+    <!-- PIE DE PÁGINA CON ACCESO AL PANEL ADMINISTRADOR -->
     <footer class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-crema-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-espresso-muted">
         <p class="font-semibold text-espresso text-center sm:text-left">Dolce Gusto Caffè • San Marcos de Colón (@dolcegustocaffe_)</p>
         <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -327,7 +324,7 @@
                 </a>
             </p>
             <span class="text-crema-200">|</span>
-            <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-crema-100 border border-crema-200 text-espresso-muted hover:text-espresso font-semibold transition">
+            <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-crema-100 border border-crema-200 text-espresso-muted hover:text-espresso font-semibold transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-caramelo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span>Administrar</span>
             </button>
@@ -405,7 +402,7 @@
     </div>
 
     <!-- =========================================================================
-         MODAL 2: PANEL DE ADMINISTRADOR COMPLETO
+         MODAL 2: PANEL DE ADMINISTRADOR COMPLETO (CONECTADO A SUPABASE menu_items)
          ========================================================================= -->
     <div id="admin-panel-modal" class="hidden fixed inset-0 z-[60] bg-espresso/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
         <div class="bg-crema rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-crema-200 overflow-hidden">
@@ -417,14 +414,11 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
                     </div>
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="font-serif text-lg sm:text-xl font-bold leading-tight">Panel de Administración</h2>
-                            <span id="supabase-status-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span id="supabase-status-text">Conectado a Supabase</span>
-                            </span>
+                        <h2 class="font-serif text-lg sm:text-xl font-bold leading-tight">Panel de Administración</h2>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <p id="db-status-text" class="text-[11px] text-crema-200">Verificando conexión con Supabase...</p>
                         </div>
-                        <p class="text-[11px] text-crema-200">Los cambios se guardan en la nube para todos los clientes</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeAdminPanel()" class="px-3 py-1.5 rounded-xl bg-espresso-light hover:bg-caramelo text-white text-xs font-bold flex items-center gap-1.5 transition">
@@ -436,10 +430,10 @@
             <!-- Pestañas de Navegación del Admin -->
             <div class="bg-white border-b border-crema-200 px-4 sm:px-6 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
                 <button type="button" id="admin-tab-btn-menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-caramelo text-espresso whitespace-nowrap transition">
-                    🍽️ Administrar Menú (<span id="admin-menu-count">0</span>)
+                    🍽️ Menú y Platillos (<span id="admin-menu-count">0</span>)
                 </button>
                 <button type="button" id="admin-tab-btn-config" onclick="switchAdminTab('config')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-espresso-muted hover:text-espresso whitespace-nowrap transition">
-                    📱 Teléfono y Seguridad
+                    📱 WhatsApp y Ajustes
                 </button>
                 <button type="button" id="admin-tab-btn-backup" onclick="switchAdminTab('backup')" class="admin-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-espresso-muted hover:text-espresso whitespace-nowrap transition">
                     💾 Respaldo JSON
@@ -450,7 +444,7 @@
             <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
 
                 <!-- =========================================================
-                     PESTAÑA 2 (ACTIVA POR DEFECTO): ADMINISTRAR MENÚ (CRUD)
+                     PESTAÑA 1: ADMINISTRAR MENÚ (CRUD EN SUPABASE)
                      ========================================================= -->
                 <div id="admin-tab-menu" class="space-y-6">
                     
@@ -518,18 +512,10 @@
                             </div>
 
                             <!-- Descripción -->
-                            <div class="md:col-span-6">
+                            <div class="md:col-span-9">
                                 <label class="block text-xs font-semibold text-espresso mb-1">Descripción corta *</label>
                                 <input type="text" id="prod-desc" required placeholder="Ingredientes o presentación del platillo..." 
                                        class="w-full px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
-                            </div>
-
-                            <!-- Checkbox Disponible -->
-                            <div class="md:col-span-3 flex items-center pt-1 md:pt-5">
-                                <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-crema px-3.5 py-2.5 rounded-xl border border-crema-200 w-full">
-                                    <input type="checkbox" id="prod-available" checked class="w-4 h-4 accent-caramelo rounded">
-                                    <span class="text-xs font-bold text-espresso">Disponible en menú</span>
-                                </label>
                             </div>
 
                             <!-- Botón Guardar -->
@@ -546,7 +532,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <h3 class="font-serif text-base sm:text-lg font-bold text-espresso">Productos en el Menú</h3>
-                                <p class="text-xs text-espresso-muted">Activa/desactiva disponibilidad al instante o edita precios y detalles.</p>
+                                <p class="text-xs text-espresso-muted">Los cambios se guardan directamente en Supabase para todos los clientes.</p>
                             </div>
                             <div class="relative sm:w-64">
                                 <input type="text" id="admin-search-input" oninput="renderAdminMenuList()" placeholder="Filtrar productos..." 
@@ -562,14 +548,14 @@
                 </div>
 
                 <!-- =========================================================
-                     PESTAÑA 1: CONFIGURACIÓN GENERAL (TELÉFONO Y PIN)
+                     PESTAÑA 2: WHATSAPP, SEGURIDAD Y CONEXIÓN SUPABASE
                      ========================================================= -->
                 <div id="admin-tab-config" class="hidden space-y-6">
                     <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-crema-200 shadow-xs space-y-5">
                         <div>
                             <h3 class="font-serif text-lg font-bold text-espresso">📱 Número de WhatsApp para Pedidos</h3>
                             <p class="text-xs sm:text-sm text-espresso-muted mt-1">
-                                Todos los pedidos generados por tus clientes se enviarán directamente a este número. Incluye el código de país (ej. <strong>504</strong> para Honduras) sin signos ni espacios.
+                                Todos los pedidos generados por tus clientes se enviarán a este número. Incluye el código de país (ej. <strong>504</strong> para Honduras) sin signos ni espacios.
                             </p>
                         </div>
 
@@ -594,11 +580,24 @@
                                 <button type="submit" id="btn-save-config" class="px-6 py-3 bg-espresso hover:bg-espresso-light text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition">
                                     Guardar Configuración
                                 </button>
-                                <button type="button" onclick="confirmRestoreDefaultMenu()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs rounded-xl transition">
-                                    Restaurar menú original en Supabase
+                                <button type="button" onclick="confirmSeedDefaultMenu()" class="px-4 py-2.5 bg-caramelo-soft hover:bg-caramelo/20 text-caramelo-dark border border-caramelo/30 font-bold text-xs rounded-xl transition">
+                                    Sincronizar catálogo base en Supabase
                                 </button>
                             </div>
                         </form>
+                    </div>
+
+                    <!-- Diagnóstico de Conexión Supabase -->
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-crema-200 shadow-xs space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-serif text-base font-bold text-espresso">🔌 Estado de Base de Datos (Supabase)</h4>
+                                <p id="db-diagnostic-detail" class="text-xs text-espresso-muted mt-0.5">Tabla activa: <code>menu_items</code></p>
+                            </div>
+                            <button type="button" onclick="testSupabaseConnection()" class="px-4 py-2 bg-crema hover:bg-crema-200 text-espresso border border-crema-200 font-bold text-xs rounded-xl transition self-start sm:self-auto">
+                                🔄 Probar / Sincronizar ahora
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -610,31 +609,27 @@
                         <div>
                             <h3 class="font-serif text-lg font-bold text-espresso">💾 Exportar o Importar Menú y Configuración</h3>
                             <p class="text-xs sm:text-sm text-espresso-muted mt-1">
-                                Descarga una copia de seguridad de tu base de datos en Supabase o importa un archivo `.json` para sincronizarlo masivamente en la nube.
+                                Descarga una copia de seguridad de tu menú y teléfono en formato JSON o restaura un respaldo previo.
                             </p>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex flex-wrap gap-2.5">
                             <button type="button" onclick="downloadBackupJson()" class="px-4 py-2.5 bg-caramelo hover:bg-caramelo-dark text-white font-bold text-xs rounded-xl transition">
-                                ⬇️ Exportar Archivo .JSON
+                                ⬇️ Descargar Archivo .JSON
                             </button>
-                            <label class="px-4 py-2.5 bg-white hover:bg-crema-100 text-espresso border border-crema-200 font-bold text-xs rounded-xl transition cursor-pointer inline-flex items-center gap-1.5">
-                                <span>📂 Cargar Archivo .JSON</span>
-                                <input type="file" id="backup-file-input" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden">
-                            </label>
                             <button type="button" onclick="copyBackupJson()" class="px-4 py-2.5 bg-crema hover:bg-crema-200 text-espresso border border-crema-200 font-bold text-xs rounded-xl transition">
                                 📋 Copiar Código JSON
                             </button>
                         </div>
 
                         <div>
-                            <label for="backup-json-textarea" class="block text-xs font-bold text-espresso mb-1.5">Datos JSON actuales (puedes pegar aquí un respaldo o cargar un archivo arriba):</label>
+                            <label for="backup-json-textarea" class="block text-xs font-bold text-espresso mb-1.5">Datos JSON actuales:</label>
                             <textarea id="backup-json-textarea" rows="8" class="w-full p-3.5 bg-crema border border-crema-200 rounded-2xl text-xs font-mono text-espresso focus:outline-none focus:bg-white focus:border-caramelo"></textarea>
                         </div>
 
                         <div class="flex justify-end">
-                            <button type="button" id="btn-import-json" onclick="importBackupJson()" class="px-5 py-2.5 bg-espresso hover:bg-espresso-light text-white font-bold text-xs sm:text-sm rounded-xl transition">
-                                ⬆️ Sincronizar JSON hacia Supabase
+                            <button type="button" onclick="importBackupJson()" class="px-5 py-2.5 bg-espresso hover:bg-espresso-light text-white font-bold text-xs sm:text-sm rounded-xl transition">
+                                ⬆️ Importar y Sincronizar en Supabase
                             </button>
                         </div>
                     </div>
@@ -644,7 +639,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN window.confirm) -->
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
     <div id="custom-confirm-modal" class="hidden fixed inset-0 z-[70] bg-espresso/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-crema-200 space-y-4">
             <h4 id="confirm-modal-title" class="font-serif text-lg font-bold text-espresso">¿Confirmar acción?</h4>
@@ -661,24 +656,30 @@
     </div>
 
     <script>
-        // Credenciales de Supabase (Dolce Gusto Caffè)
+        /* =========================================================================
+           CONFIGURACIÓN DE CONEXIÓN DIRECTA A SUPABASE (SOLO TABLA menu_items)
+           ========================================================================= */
         const SUPABASE_URL = "https://zpzxsirbwundhqciafep.supabase.co";
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpwenhzaXJid3VuZGhxY2lhZmVwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDMwNTIsImV4cCI6MjExMTk3OTA1Mn0.zTdkPgiYTtW_K0jnfHsDw-iZnOCY_GXiZ1QtJQFsVhk";
+        const REST_ENDPOINT = `${SUPABASE_URL}/rest/v1/menu_items`;
 
-        // Inicialización segura del cliente Supabase
-        const supabaseClient = window.supabase
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
+        // Registro especial dentro de menu_items para sincronizar teléfono y PIN sin usar otra tabla
+        const CONFIG_ROW_ID = "__site_config__";
+        const CONFIG_CATEGORY = "__config__";
 
-        // Configuración por defecto (fallback)
+        // Respaldo local en caso de pérdida temporal de red
+        const LOCAL_STORAGE_KEYS = {
+            MENU: "dolce_gusto_menu_cache_v2",
+            CONFIG: "dolce_gusto_config_cache_v2"
+        };
+
         const DEFAULT_CONFIG = {
             whatsapp: "50431618719",
             pin: "1234"
         };
 
-        // Catálogo base de respaldo en memoria si no hubiera red
+        // Catálogo base oficial de Dolce Gusto Caffè (precios en Lempiras)
         const DEFAULT_MENU_ITEMS = [
-            // COMBOS & ESPECIALES
             {
                 id: "combo-frappe-cheesecake",
                 name: "Combo Frappé + Cheesecake",
@@ -734,8 +735,6 @@
                 image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=800&q=80",
                 desc: "Incluye Bagel, sándwich de jamón y queso, fruta fresca, postre, bebida y dedicatoria."
             },
-
-            // CAFÉS CALIENTES
             {
                 id: "cafe-americano",
                 name: "Cafecito / Café Negro",
@@ -780,8 +779,6 @@
                 image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=80",
                 desc: "Chocolate caliente artesanal coronado con mini malvaviscos y sirope de chocolate."
             },
-
-            // FRAPPÉS & BEBIDAS FRÍAS
             {
                 id: "frappe-fresa",
                 name: "Frappé / Granita de Fresa",
@@ -826,8 +823,6 @@
                 image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=80",
                 desc: "Hielo frappé mezclado con café intenso y un toque dulce."
             },
-
-            // DESAYUNOS & SALADOS
             {
                 id: "desayuno-tipico",
                 name: "Desayuno Típico Catracho",
@@ -905,8 +900,6 @@
                 image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
                 desc: "Carne jugosa con queso, vegetales frescos y porción de papas fritas crujientes."
             },
-
-            // POSTRES & REPOSTERÍA
             {
                 id: "cheesecake-fresa",
                 name: "Rebanada de Cheesecake de Fresa",
@@ -950,106 +943,212 @@
             reposteria: "🍰 Postres"
         };
 
-        // Estado dinámico sincronizado con Supabase
+        // Estado global de la aplicación
         let appConfig = { ...DEFAULT_CONFIG };
-        let menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-        let isSupabaseConnected = false;
+        let menuItems = [];
         let cart = {};
         let currentCategory = "todos";
         let searchQuery = "";
         let orderMode = "tienda";
         let lastGeneratedMessage = "";
+        let dbConnectionState = {
+            connected: false,
+            detail: "Conectando con Supabase..."
+        };
 
         /**
-         * Actualiza el badge de estado de Supabase en el panel de administrador
+         * Encabezados HTTP estándar para peticiones REST a Supabase
          */
-        function updateSupabaseStatusUI(connected, customLabel) {
-            isSupabaseConnected = connected;
-            const badge = document.getElementById("supabase-status-badge");
-            const text = document.getElementById("supabase-status-text");
-            if (!badge || !text) return;
+        function getSupabaseHeaders(extraHeaders = {}) {
+            return {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+                "Content-Type": "application/json",
+                ...extraHeaders
+            };
+        }
 
-            if (connected) {
-                badge.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-                badge.querySelector("span").className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
-                text.textContent = customLabel || "Conectado a Supabase";
-            } else {
-                badge.className = "inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30";
-                badge.querySelector("span").className = "w-1.5 h-1.5 rounded-full bg-amber-400";
-                text.textContent = customLabel || "Modo sin conexión (respaldo)";
+        /**
+         * Actualiza el indicador de estado de conexión en el Panel de Administrador
+         */
+        function setDbStatus(connected, shortMsg, detailMsg) {
+            dbConnectionState = { connected, detail: detailMsg || shortMsg };
+            const dot = document.getElementById("db-status-dot");
+            const text = document.getElementById("db-status-text");
+            const diag = document.getElementById("db-diagnostic-detail");
+
+            if (dot) {
+                dot.className = `w-2 h-2 rounded-full ${connected ? "bg-emerald-400" : "bg-red-400"}`;
+            }
+            if (text) {
+                text.textContent = shortMsg;
+            }
+            if (diag) {
+                diag.textContent = detailMsg || shortMsg;
             }
         }
 
         /**
-         * Carga configuración y menú en tiempo real desde Supabase
+         * Guarda caché local como respaldo offline
          */
-        async function loadFromSupabase(showLoader = true) {
-            const loaderBar = document.getElementById("menu-loading-bar");
-            if (showLoader && loaderBar) loaderBar.classList.remove("hidden");
-
-            if (!supabaseClient) {
-                updateSupabaseStatusUI(false, "Cliente Supabase no disponible");
-                if (loaderBar) loaderBar.classList.add("hidden");
-                return;
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEYS.MENU, JSON.stringify(menuItems));
+                localStorage.setItem(LOCAL_STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+            } catch (e) {
+                // Ignorar si almacenamiento local está restringido
             }
+        }
+
+        /**
+         * Lee caché local o valores por defecto si Supabase no responde
+         */
+        function loadFallbackFromLocal() {
+            try {
+                const rawCfg = localStorage.getItem(LOCAL_STORAGE_KEYS.CONFIG);
+                if (rawCfg) {
+                    const parsedCfg = JSON.parse(rawCfg);
+                    if (parsedCfg.whatsapp) appConfig.whatsapp = String(parsedCfg.whatsapp).replace(/\D/g, "");
+                    if (parsedCfg.pin) appConfig.pin = String(parsedCfg.pin);
+                }
+            } catch (e) {}
 
             try {
-                // Consultar configuración y menú en paralelo
-                const [configRes, menuRes] = await Promise.all([
-                    supabaseClient.from("config").select("*").eq("id", 1).single(),
-                    supabaseClient.from("menu_items").select("*").order("created_at", { ascending: true })
-                ]);
+                const rawMenu = localStorage.getItem(LOCAL_STORAGE_KEYS.MENU);
+                if (rawMenu) {
+                    const parsedMenu = JSON.parse(rawMenu);
+                    if (Array.isArray(parsedMenu) && parsedMenu.length > 0) {
+                        menuItems = parsedMenu.filter(i => i.category !== CONFIG_CATEGORY && i.id !== CONFIG_ROW_ID);
+                        return;
+                    }
+                }
+            } catch (e) {}
 
-                if (configRes.error) {
-                    console.warn("Aviso leyendo config:", configRes.error.message);
-                } else if (configRes.data) {
-                    appConfig = {
-                        whatsapp: String(configRes.data.whatsapp_number || DEFAULT_CONFIG.whatsapp).replace(/\D/g, ""),
-                        pin: String(configRes.data.admin_pin || DEFAULT_CONFIG.pin)
-                    };
+            menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+        }
+
+        /**
+         * Siembra el catálogo base en Supabase cuando la tabla menu_items está vacía
+         */
+        async function seedDefaultItemsToSupabase(silent = true) {
+            const payload = DEFAULT_MENU_ITEMS.map(item => ({
+                id: item.id,
+                name: item.name,
+                category: item.category,
+                price: Number(item.price),
+                emoji: item.emoji || "☕",
+                tag: item.tag || "",
+                image: item.image || "",
+                desc: item.desc || "",
+                available: item.available !== false
+            }));
+
+            const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+                method: "POST",
+                headers: getSupabaseHeaders({
+                    "Prefer": "resolution=merge-duplicates,return=representation"
+                }),
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`HTTP ${res.status}: ${errText}`);
+            }
+
+            const inserted = await res.json();
+            if (!silent) {
+                showToast(`Catálogo base sincronizado (${inserted.length} productos)`);
+            }
+            return inserted;
+        }
+
+        /**
+         * Carga inicial del menú y configuración desde Supabase (solo tabla menu_items)
+         */
+        async function loadMenuFromSupabase(showFeedback = false) {
+            const loadingEl = document.getElementById("menu-loading");
+            const gridEl = document.getElementById("products-grid");
+
+            try {
+                const res = await fetch(`${REST_ENDPOINT}?select=*&order=created_at.asc`, {
+                    method: "GET",
+                    headers: getSupabaseHeaders()
+                });
+
+                if (!res.ok) {
+                    const errBody = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errBody}`);
                 }
 
-                if (menuRes.error) {
-                    throw menuRes.error;
+                let rows = await res.json();
+
+                // Si la tabla menu_items está completamente vacía, sembrar los 23 productos base
+                if (Array.isArray(rows) && rows.length === 0) {
+                    rows = await seedDefaultItemsToSupabase(true);
                 }
 
-                if (Array.isArray(menuRes.data)) {
-                    menuItems = menuRes.data.map(item => ({
-                        id: item.id,
-                        name: item.name,
-                        category: item.category,
-                        price: Number(item.price) || 0,
-                        emoji: item.emoji || "☕",
-                        tag: item.tag || "",
-                        image: item.image || "",
-                        desc: item.desc || "",
-                        available: item.available !== false
-                    }));
+                // Extraer registro de configuración (__site_config__) si existe en menu_items
+                const configRow = rows.find(r => r.id === CONFIG_ROW_ID || r.category === CONFIG_CATEGORY);
+                if (configRow) {
+                    const cleanWa = String(configRow.tag || "").replace(/\D/g, "");
+                    const cleanPin = String(configRow.desc || "").trim();
+                    if (cleanWa.length >= 8) appConfig.whatsapp = cleanWa;
+                    if (cleanPin.length >= 4) appConfig.pin = cleanPin;
                 }
 
-                updateSupabaseStatusUI(true);
+                // Filtrar solo productos reales del menú
+                const productRows = rows.filter(r => r.id !== CONFIG_ROW_ID && r.category !== CONFIG_CATEGORY);
+
+                menuItems = productRows.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    category: item.category,
+                    price: Number(item.price) || 0,
+                    emoji: item.emoji || "☕",
+                    tag: item.tag || "",
+                    image: item.image || "",
+                    desc: item.desc || "",
+                    available: item.available !== false
+                }));
+
+                saveLocalCache();
+                setDbStatus(
+                    true,
+                    "Conectado a Supabase en tiempo real",
+                    `Sincronizado correctamente (${menuItems.length} platillos activos en menu_items)`
+                );
+
+                if (showFeedback) {
+                    showToast("Conectado y sincronizado con Supabase");
+                }
             } catch (err) {
                 console.error("Error conectando con Supabase:", err);
-                updateSupabaseStatusUI(false, "Sin conexión a la nube");
-                showToast("Sin conexión a internet: mostrando menú de respaldo", true);
+                loadFallbackFromLocal();
+                const errorReason = err && err.message ? err.message : "Error de red";
+                setDbStatus(
+                    false,
+                    "Modo local (sin conexión a Supabase)",
+                    `Detalle: ${errorReason}`
+                );
+                if (showFeedback) {
+                    showToast(`No se pudo conectar: ${errorReason}`, true);
+                }
             } finally {
-                if (loaderBar) loaderBar.classList.add("hidden");
+                if (loadingEl) loadingEl.classList.add("hidden");
+                if (gridEl) gridEl.classList.remove("hidden");
                 syncWhatsAppUI();
                 renderMenu();
                 renderCart();
-                if (!document.getElementById("admin-panel-modal").classList.contains("hidden")) {
-                    renderAdminMenuList();
-                }
+                renderAdminMenuList();
+                refreshBackupJsonField();
             }
         }
 
-        function persistConfig() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
-            } catch (e) {
-                showToast("No se pudo guardar la configuración", true);
-            }
-        }
+        window.testSupabaseConnection = async function() {
+            setDbStatus(false, "Probando conexión...", "Consultando tabla menu_items...");
+            await loadMenuFromSupabase(true);
+        };
 
         /**
          * Formatea el número de WhatsApp para mostrarlo legible (ej. +504 3161-8719)
@@ -1066,7 +1165,7 @@
         }
 
         /**
-         * Sincroniza todos los enlaces y textos visibles de WhatsApp en la interfaz
+         * Actualiza todos los enlaces y textos visibles de WhatsApp en la página
          */
         function syncWhatsAppUI() {
             const cleanDigits = appConfig.whatsapp.replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
@@ -1089,7 +1188,7 @@
         }
 
         /**
-         * Muestra una notificación Toast no intrusiva
+         * Notificación Toast no intrusiva
          */
         let toastTimeout = null;
         function showToast(message, isError = false) {
@@ -1107,7 +1206,7 @@
             toastTimeout = setTimeout(() => {
                 toast.classList.add("hidden");
                 toast.classList.remove("flex");
-            }, 3000);
+            }, 3400);
         }
 
         /**
@@ -1233,9 +1332,6 @@
             renderCart();
         };
 
-        /**
-         * Vacía por completo el carrito
-         */
         window.clearCart = function() {
             cart = {};
             renderMenu();
@@ -1255,7 +1351,6 @@
             const floatCount = document.getElementById("float-count");
             const floatTotal = document.getElementById("float-total");
 
-            // Limpia del carrito productos eliminados o marcados agotados
             Object.keys(cart).forEach(id => {
                 const prod = menuItems.find(p => p.id === id);
                 if (!prod || prod.available === false) {
@@ -1314,9 +1409,6 @@
             floatTotal.textContent = `L ${totalPrice}`;
         }
 
-        /**
-         * Cambia la modalidad entre "tienda" y "delivery"
-         */
         window.setOrderMode = function(mode) {
             orderMode = mode;
             const btnTienda = document.getElementById("mode-tienda");
@@ -1343,7 +1435,7 @@
         };
 
         /**
-         * Valida datos, construye el mensaje y lo abre en el WhatsApp configurado
+         * Genera y abre el pedido en el número de WhatsApp configurado
          */
         window.generateWhatsAppOrder = function() {
             const alertBox = document.getElementById("form-alert");
@@ -1440,6 +1532,14 @@
             const targetPhone = appConfig.whatsapp.replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
             const waUrl = `https://wa.me/${targetPhone}?text=${encodedText}`;
 
+            // Limpiar el carrito y los campos de la pestaña de pedido tras generar la orden
+            clearCart();
+            document.getElementById("cust-name").value = "";
+            document.getElementById("cust-phone").value = "+504 ";
+            document.getElementById("cust-table").value = "";
+            document.getElementById("cust-address").value = "";
+            document.getElementById("cust-payment").selectedIndex = 0;
+
             window.toggleOrderDrawer(false);
             document.getElementById("modal-order-preview").textContent = lastGeneratedMessage;
             document.getElementById("modal-wa-link").href = waUrl;
@@ -1448,9 +1548,6 @@
             window.open(waUrl, "_blank", "noopener,noreferrer");
         };
 
-        /**
-         * Copia el texto del pedido al portapapeles
-         */
         window.copyOrderText = function() {
             const btn = document.getElementById("btn-copy-order");
             const tempInput = document.createElement("textarea");
@@ -1471,7 +1568,7 @@
         };
 
         /* =========================================================================
-           LÓGICA DEL PANEL DE ADMINISTRADOR
+           PANEL DE ADMINISTRADOR: CRUD DIRECTO EN SUPABASE (menu_items)
            ========================================================================= */
 
         window.openAdminGate = function() {
@@ -1501,12 +1598,10 @@
         };
 
         window.openAdminPanel = function() {
-            // Cargar valores en pestaña de configuración
             document.getElementById("cfg-whatsapp").value = appConfig.whatsapp;
             document.getElementById("cfg-pin").value = appConfig.pin;
             updateConfigWaPreview();
 
-            // Resetear formulario de producto y renderizar lista
             resetProductForm();
             renderAdminMenuList();
             refreshBackupJsonField();
@@ -1514,9 +1609,6 @@
             switchAdminTab("menu");
             document.getElementById("admin-panel-modal").classList.remove("hidden");
             document.body.classList.add("overflow-hidden");
-
-            // Refrescar datos desde Supabase al abrir el panel
-            loadFromSupabase(false);
         };
 
         window.closeAdminPanel = function() {
@@ -1543,12 +1635,14 @@
             }
         };
 
-        /* --- PESTAÑA 1: CONFIGURACIÓN TELÉFONO Y PIN --- */
         function updateConfigWaPreview() {
             const val = document.getElementById("cfg-whatsapp").value;
             document.getElementById("cfg-wa-preview").textContent = formatPhoneDisplay(val);
         }
 
+        /**
+         * Guarda número de WhatsApp y PIN en Supabase (como fila __site_config__ en menu_items) + localStorage
+         */
         window.saveGeneralConfig = async function(e) {
             e.preventDefault();
             const rawWa = document.getElementById("cfg-whatsapp").value.replace(/\D/g, "");
@@ -1564,38 +1658,50 @@
             }
 
             const btn = document.getElementById("btn-save-config");
-            const originalText = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "Guardando en Supabase...";
+            btn.textContent = "Guardando...";
+
+            appConfig.whatsapp = rawWa;
+            appConfig.pin = newPin;
+            saveLocalCache();
+            syncWhatsAppUI();
 
             try {
-                const { error } = await supabaseClient
-                    .from("config")
-                    .upsert({
-                        id: 1,
-                        whatsapp_number: rawWa,
-                        admin_pin: newPin,
-                        updated_at: new Date().toISOString()
-                    });
+                const configPayload = {
+                    id: CONFIG_ROW_ID,
+                    name: "Configuración del Sitio",
+                    category: CONFIG_CATEGORY,
+                    price: 0,
+                    emoji: "⚙️",
+                    tag: rawWa,
+                    image: "",
+                    desc: newPin,
+                    available: false
+                };
 
-                if (error) throw error;
+                const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+                    method: "POST",
+                    headers: getSupabaseHeaders({
+                        "Prefer": "resolution=merge-duplicates,return=representation"
+                    }),
+                    body: JSON.stringify(configPayload)
+                });
 
-                appConfig.whatsapp = rawWa;
-                appConfig.pin = newPin;
-                syncWhatsAppUI();
-                refreshBackupJsonField();
-                updateSupabaseStatusUI(true);
-                showToast("Teléfono de pedidos y seguridad guardados en la nube");
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+
+                setDbStatus(true, "Conectado a Supabase en tiempo real", "Teléfono y PIN sincronizados en la nube");
+                showToast("Teléfono y seguridad guardados en Supabase");
             } catch (err) {
-                console.error("Error guardando configuración:", err);
-                showToast("Error al guardar configuración en Supabase", true);
+                showToast(`Guardado local (error nube: ${err.message})`, true);
             } finally {
                 btn.disabled = false;
-                btn.textContent = originalText;
+                btn.textContent = "Guardar Configuración";
             }
         };
 
-        /* --- PESTAÑA 2: CRUD DE PRODUCTOS EN SUPABASE --- */
         window.updateImagePreview = function() {
             const url = document.getElementById("prod-image").value.trim();
             const preview = document.getElementById("prod-image-preview");
@@ -1609,7 +1715,6 @@
             document.getElementById("admin-product-form").reset();
             document.getElementById("prod-id").value = "";
             document.getElementById("prod-emoji").value = "☕";
-            document.getElementById("prod-available").checked = true;
             document.getElementById("admin-form-title").textContent = "➕ Agregar Nuevo Platillo o Bebida";
             document.getElementById("btn-save-product").textContent = "Guardar Producto";
             document.getElementById("btn-cancel-edit").classList.add("hidden");
@@ -1628,7 +1733,6 @@
             document.getElementById("prod-tag").value = item.tag || "";
             document.getElementById("prod-image").value = item.image || "";
             document.getElementById("prod-desc").value = item.desc;
-            document.getElementById("prod-available").checked = item.available !== false;
 
             document.getElementById("admin-form-title").textContent = `✏️ Editando: ${item.name}`;
             document.getElementById("btn-save-product").textContent = "Actualizar Producto";
@@ -1638,6 +1742,9 @@
             document.getElementById("admin-product-form").scrollIntoView({ behavior: "smooth", block: "nearest" });
         };
 
+        /**
+         * Crea o actualiza un platillo directamente en Supabase (menu_items)
+         */
         window.saveProductFromForm = async function(e) {
             e.preventDefault();
             const existingId = document.getElementById("prod-id").value.trim();
@@ -1648,64 +1755,109 @@
             const tag = document.getElementById("prod-tag").value.trim();
             const image = document.getElementById("prod-image").value.trim();
             const desc = document.getElementById("prod-desc").value.trim();
-            const available = document.getElementById("prod-available").checked;
 
             if (!name || !price || !desc) return;
 
             const saveBtn = document.getElementById("btn-save-product");
-            const prevBtnText = saveBtn.textContent;
             saveBtn.disabled = true;
             saveBtn.textContent = "Guardando...";
 
-            const recordId = existingId || ("item-" + Date.now());
-            const payload = {
-                id: recordId,
-                name,
-                category,
-                price,
-                emoji,
-                tag,
-                image,
-                desc,
-                available
-            };
-
             try {
-                const { error } = await supabaseClient
-                    .from("menu_items")
-                    .upsert(payload);
-
-                if (error) throw error;
-
                 if (existingId) {
+                    const existingItem = menuItems.find(p => p.id === existingId);
+                    const updateBody = {
+                        name,
+                        category,
+                        price,
+                        emoji,
+                        tag,
+                        image,
+                        desc,
+                        available: existingItem ? (existingItem.available !== false) : true
+                    };
+
+                    const res = await fetch(`${REST_ENDPOINT}?id=eq.${encodeURIComponent(existingId)}`, {
+                        method: "PATCH",
+                        headers: getSupabaseHeaders({
+                            "Prefer": "return=representation"
+                        }),
+                        body: JSON.stringify(updateBody)
+                    });
+
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        throw new Error(`HTTP ${res.status}: ${errText}`);
+                    }
+
+                    const updatedRows = await res.json();
+                    if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+                        const upsertRes = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+                            method: "POST",
+                            headers: getSupabaseHeaders({
+                                "Prefer": "resolution=merge-duplicates,return=representation"
+                            }),
+                            body: JSON.stringify({ id: existingId, ...updateBody })
+                        });
+                        if (!upsertRes.ok) {
+                            const upsertErr = await upsertRes.text();
+                            throw new Error(`HTTP ${upsertRes.status}: ${upsertErr}`);
+                        }
+                    }
+
                     const idx = menuItems.findIndex(p => p.id === existingId);
                     if (idx !== -1) {
-                        menuItems[idx] = { ...menuItems[idx], ...payload };
+                        menuItems[idx] = { id: existingId, ...updateBody };
                     }
-                    showToast("Producto actualizado en Supabase");
+                    showToast("Platillo actualizado en Supabase");
                 } else {
-                    menuItems.push(payload);
-                    showToast("Nuevo producto publicado en el menú");
+                    const newId = "item-" + Date.now();
+                    const insertBody = {
+                        id: newId,
+                        name,
+                        category,
+                        price,
+                        emoji,
+                        tag,
+                        image,
+                        desc,
+                        available: true
+                    };
+
+                    const res = await fetch(REST_ENDPOINT, {
+                        method: "POST",
+                        headers: getSupabaseHeaders({
+                            "Prefer": "return=representation"
+                        }),
+                        body: JSON.stringify(insertBody)
+                    });
+
+                    if (!res.ok) {
+                        const errText = await res.text();
+                        throw new Error(`HTTP ${res.status}: ${errText}`);
+                    }
+
+                    menuItems.push(insertBody);
+                    showToast("Nuevo platillo agregado a Supabase");
                 }
 
-                updateSupabaseStatusUI(true);
+                saveLocalCache();
+                setDbStatus(true, "Conectado a Supabase en tiempo real", `Último guardado exitoso (${menuItems.length} productos)`);
                 resetProductForm();
                 renderAdminMenuList();
                 renderMenu();
                 renderCart();
             } catch (err) {
                 console.error("Error guardando producto:", err);
-                showToast("Error al guardar en Supabase: " + (err.message || "Verifica conexión"), true);
+                showToast(`Error al guardar: ${err.message}`, true);
             } finally {
                 saveBtn.disabled = false;
-                if (document.getElementById("prod-id").value === "") {
-                    saveBtn.textContent = "Guardar Producto";
-                } else {
-                    saveBtn.textContent = prevBtnText;
-                }
+                saveBtn.textContent = document.getElementById("prod-id").value ? "Actualizar Producto" : "Guardar Producto";
             }
         };
 
+        /**
+         * Cambia el estado Disponible / Agotado directamente en Supabase
+         */
         window.toggleProductAvailability = async function(id) {
             const item = menuItems.find(p => p.id === id);
             if (!item) return;
@@ -1713,90 +1865,88 @@
             const nextAvailable = !(item.available !== false);
 
             try {
-                const { error } = await supabaseClient
-                    .from("menu_items")
-                    .update({ available: nextAvailable })
-                    .eq("id", id);
+                const res = await fetch(`${REST_ENDPOINT}?id=eq.${encodeURIComponent(id)}`, {
+                    method: "PATCH",
+                    headers: getSupabaseHeaders({
+                        "Prefer": "return=representation"
+                    }),
+                    body: JSON.stringify({ available: nextAvailable })
+                });
 
-                if (error) throw error;
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
+                }
+
+                const updatedRows = await res.json();
+                if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+                    await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+                        method: "POST",
+                        headers: getSupabaseHeaders({
+                            "Prefer": "resolution=merge-duplicates,return=representation"
+                        }),
+                        body: JSON.stringify({ ...item, available: nextAvailable })
+                    });
+                }
 
                 item.available = nextAvailable;
-                updateSupabaseStatusUI(true);
+                saveLocalCache();
                 renderAdminMenuList();
                 renderMenu();
                 renderCart();
-                showToast(nextAvailable ? `"${item.name}" marcado como Disponible` : `"${item.name}" marcado como Agotado`);
+                showToast(nextAvailable ? `"${item.name}" marcado Disponible` : `"${item.name}" marcado Agotado`);
             } catch (err) {
-                console.error("Error cambiando disponibilidad:", err);
-                showToast("No se pudo actualizar disponibilidad en Supabase", true);
+                showToast(`Error al actualizar disponibilidad: ${err.message}`, true);
             }
         };
 
+        /**
+         * Elimina un platillo directamente en Supabase
+         */
         window.confirmDeleteProduct = function(id) {
             const item = menuItems.find(p => p.id === id);
             if (!item) return;
 
             openCustomConfirm(
                 "Eliminar producto del menú",
-                `¿Seguro que deseas eliminar "${item.name}" permanentemente de Supabase?`,
+                `¿Seguro que deseas eliminar "${item.name}" de la base de datos?`,
                 async () => {
                     try {
-                        const { error } = await supabaseClient
-                            .from("menu_items")
-                            .delete()
-                            .eq("id", id);
+                        const res = await fetch(`${REST_ENDPOINT}?id=eq.${encodeURIComponent(id)}`, {
+                            method: "DELETE",
+                            headers: getSupabaseHeaders()
+                        });
 
-                        if (error) throw error;
+                        if (!res.ok) {
+                            const errText = await res.text();
+                            throw new Error(`HTTP ${res.status}: ${errText}`);
+                        }
 
                         menuItems = menuItems.filter(p => p.id !== id);
                         delete cart[id];
-                        updateSupabaseStatusUI(true);
+                        saveLocalCache();
                         renderAdminMenuList();
                         renderMenu();
                         renderCart();
-                        showToast("Producto eliminado de la base de datos");
+                        showToast("Producto eliminado de Supabase");
                     } catch (err) {
-                        console.error("Error eliminando producto:", err);
-                        showToast("Error al eliminar en Supabase", true);
+                        showToast(`Error al eliminar: ${err.message}`, true);
                     }
                 }
             );
         };
 
-        window.confirmRestoreDefaultMenu = function() {
+        window.confirmSeedDefaultMenu = function() {
             openCustomConfirm(
-                "Restaurar menú original en Supabase",
-                "Esto volverá a cargar todos los productos originales de Dolce Gusto Caffè en tu base de datos. ¿Deseas continuar?",
+                "Sincronizar catálogo base",
+                "Se cargarán o restaurarán los 23 platillos base de Dolce Gusto Caffè en Supabase. ¿Continuar?",
                 async () => {
                     try {
-                        const defaultRows = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-                        const { error } = await supabaseClient
-                            .from("menu_items")
-                            .upsert(defaultRows);
-
-                        if (error) throw error;
-
-                        await loadFromSupabase(false);
-                        showToast("Catálogo original restaurado en Supabase");
+                        await seedDefaultItemsToSupabase(false);
+                        await loadMenuFromSupabase(false);
                     } catch (err) {
-                        console.error("Error restaurando menú:", err);
-                        showToast("Error al restaurar catálogo en Supabase", true);
+                        showToast(`Error sincronizando catálogo: ${err.message}`, true);
                     }
-                }
-            );
-        };
-
-        window.confirmRestoreDefaultMenu = function() {
-            openCustomConfirm(
-                "Restaurar menú original",
-                "Esto reemplazará los productos actuales por el catálogo original de Dolce Gusto Caffè. ¿Deseas continuar?",
-                () => {
-                    menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-                    persistMenu();
-                    renderAdminMenuList();
-                    renderMenu();
-                    renderCart();
-                    showToast("Menú original restaurado");
                 }
             );
         };
@@ -1804,8 +1954,9 @@
         function renderAdminMenuList() {
             const container = document.getElementById("admin-products-list");
             const countSpan = document.getElementById("admin-menu-count");
-            const filterText = (document.getElementById("admin-search-input")?.value || "").toLowerCase();
+            if (!container || !countSpan) return;
 
+            const filterText = (document.getElementById("admin-search-input")?.value || "").toLowerCase();
             countSpan.textContent = menuItems.length;
 
             const filtered = menuItems.filter(item =>
@@ -1887,82 +2038,62 @@
             showToast("Archivo JSON descargado");
         };
 
-        window.handleBackupFileSelect = function(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                document.getElementById("backup-json-textarea").value = e.target.result;
-                showToast("Archivo cargado. Presiona 'Sincronizar JSON hacia Supabase' para aplicar.");
-            };
-            reader.readAsText(file);
-            event.target.value = "";
-        };
-
         window.importBackupJson = async function() {
-            const btn = document.getElementById("btn-import-json");
-            const originalText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = "Sincronizando con Supabase...";
-
             try {
                 const raw = document.getElementById("backup-json-textarea").value.trim();
                 const parsed = JSON.parse(raw);
 
+                if (!Array.isArray(parsed.menu) || parsed.menu.length === 0) {
+                    throw new Error("El JSON debe contener un arreglo 'menu' válido");
+                }
+
+                const rowsToUpsert = parsed.menu.map(item => ({
+                    id: item.id || ("item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+                    name: item.name,
+                    category: item.category,
+                    price: Number(item.price) || 0,
+                    emoji: item.emoji || "☕",
+                    tag: item.tag || "",
+                    image: item.image || "",
+                    desc: item.desc || "",
+                    available: item.available !== false
+                }));
+
                 if (parsed.config && parsed.config.whatsapp) {
-                    const cleanWa = String(parsed.config.whatsapp).replace(/\D/g, "");
-                    const cleanPin = String(parsed.config.pin || appConfig.pin);
-
-                    const { error: cfgErr } = await supabaseClient
-                        .from("config")
-                        .upsert({
-                            id: 1,
-                            whatsapp_number: cleanWa,
-                            admin_pin: cleanPin,
-                            updated_at: new Date().toISOString()
-                        });
-
-                    if (cfgErr) throw cfgErr;
-
-                    appConfig.whatsapp = cleanWa;
-                    appConfig.pin = cleanPin;
-                    syncWhatsAppUI();
-                    document.getElementById("cfg-whatsapp").value = appConfig.whatsapp;
-                    document.getElementById("cfg-pin").value = appConfig.pin;
+                    const waDigits = String(parsed.config.whatsapp).replace(/\D/g, "");
+                    const pinVal = String(parsed.config.pin || appConfig.pin);
+                    appConfig.whatsapp = waDigits;
+                    appConfig.pin = pinVal;
+                    rowsToUpsert.push({
+                        id: CONFIG_ROW_ID,
+                        name: "Configuración del Sitio",
+                        category: CONFIG_CATEGORY,
+                        price: 0,
+                        emoji: "⚙️",
+                        tag: waDigits,
+                        image: "",
+                        desc: pinVal,
+                        available: false
+                    });
                 }
 
-                if (Array.isArray(parsed.menu) && parsed.menu.length > 0) {
-                    const sanitizedRows = parsed.menu.map(item => ({
-                        id: String(item.id || ("item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6))),
-                        name: String(item.name || "Producto"),
-                        category: String(item.category || "calientes"),
-                        price: Math.max(1, Math.round(Number(item.price) || 0)),
-                        emoji: String(item.emoji || "☕"),
-                        tag: String(item.tag || ""),
-                        image: String(item.image || ""),
-                        desc: String(item.desc || ""),
-                        available: item.available !== false
-                    }));
+                const res = await fetch(`${REST_ENDPOINT}?on_conflict=id`, {
+                    method: "POST",
+                    headers: getSupabaseHeaders({
+                        "Prefer": "resolution=merge-duplicates,return=representation"
+                    }),
+                    body: JSON.stringify(rowsToUpsert)
+                });
 
-                    const { error: menuErr } = await supabaseClient
-                        .from("menu_items")
-                        .upsert(sanitizedRows);
-
-                    if (menuErr) throw menuErr;
-
-                    await loadFromSupabase(false);
-                } else {
-                    throw new Error("Formato de menú inválido");
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errText}`);
                 }
 
-                showToast("Respaldo sincronizado con Supabase exitosamente");
+                await loadMenuFromSupabase(false);
+                showToast("Respaldo importado y sincronizado con Supabase");
             } catch (err) {
-                console.error("Error importando respaldo:", err);
-                showToast("Error: verifica el formato JSON o la conexión a Supabase", true);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = originalText;
+                showToast(`Error al importar JSON: ${err.message}`, true);
             }
         };
 
@@ -1987,10 +2118,8 @@
             closeCustomConfirm();
         });
 
-        // Inicialización de eventos
+        // Inicialización de eventos y carga desde Supabase
         document.addEventListener("DOMContentLoaded", () => {
-            syncWhatsAppUI();
-
             document.querySelectorAll(".cat-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
                     document.querySelectorAll(".cat-btn").forEach(b => {
@@ -2009,10 +2138,8 @@
 
             document.getElementById("cfg-whatsapp").addEventListener("input", updateConfigWaPreview);
 
-            // Renderizado inicial y sincronización inmediata desde Supabase
-            renderMenu();
-            renderCart();
-            loadFromSupabase(true);
+            // Cargar menú y ajustes directamente desde Supabase
+            loadMenuFromSupabase(false);
         });
     </script>
 </body>
