@@ -502,10 +502,15 @@
 
                             <!-- URL de Imagen + Vista Previa -->
                             <div class="md:col-span-6">
-                                <label class="block text-xs font-semibold text-espresso mb-1">URL de Imagen (Opcional)</label>
-                                <div class="flex items-center gap-2.5">
-                                    <input type="url" id="prod-image" oninput="updateImagePreview()" placeholder="https://images.unsplash.com/..." 
-                                           class="flex-1 px-3.5 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
+                                <label class="block text-xs font-semibold text-espresso mb-1">Foto del platillo (Galería o URL)</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="file" id="prod-image-file" accept="image/*" onchange="handleGalleryImageUpload(event)" class="hidden">
+                                    <button type="button" onclick="document.getElementById('prod-image-file').click()" 
+                                            class="shrink-0 px-3 py-2.5 bg-caramelo-soft hover:bg-caramelo/25 text-caramelo-dark border border-caramelo/40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                        <span>📷 Galería</span>
+                                    </button>
+                                    <input type="text" id="prod-image" oninput="updateImagePreview()" placeholder="O pega un enlace https://..." 
+                                           class="flex-1 min-w-0 px-3 py-2.5 bg-crema border border-crema-200 rounded-xl text-sm text-espresso focus:outline-none focus:bg-white focus:border-caramelo">
                                     <img id="prod-image-preview" src="https://placehold.co/120x120/2C1E16/FAF7F2?text=Vista" alt="Vista previa" 
                                          class="w-11 h-11 rounded-xl object-cover border border-crema-200 shrink-0 bg-crema-100">
                                 </div>
@@ -555,7 +560,7 @@
                         <div>
                             <h3 class="font-serif text-lg font-bold text-espresso">📱 Número de WhatsApp para Pedidos</h3>
                             <p class="text-xs sm:text-sm text-espresso-muted mt-1">
-                                Todos los pedidos generados por tus clientes se enviarán a este número. Incluye el código de país (ej. <strong>504</strong> para Honduras) sin signos ni espacios.
+                                Todos los pedidos generados por tus clientes y el enlace del pie de página usarán este número. Incluye el código de país (ej. <strong>504</strong> para Honduras) sin signos ni espacios.
                             </p>
                         </div>
 
@@ -1165,10 +1170,10 @@
         }
 
         /**
-         * Actualiza todos los enlaces y textos visibles de WhatsApp en la página
+         * Actualiza todos los enlaces y textos visibles de WhatsApp en la página (incluyendo pie de página)
          */
         function syncWhatsAppUI() {
-            const cleanDigits = appConfig.whatsapp.replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
+            const cleanDigits = (appConfig.whatsapp || "").replace(/\D/g, "") || DEFAULT_CONFIG.whatsapp;
             const formatted = formatPhoneDisplay(cleanDigits);
             const waHref = `https://wa.me/${cleanDigits}`;
 
@@ -1178,6 +1183,8 @@
             const footerLink = document.getElementById("footer-wa-link");
             const footerText = document.getElementById("footer-wa-text");
             const modalText = document.getElementById("modal-wa-text");
+            const cfgInput = document.getElementById("cfg-whatsapp");
+            const cfgPreview = document.getElementById("cfg-wa-preview");
 
             if (headerLink) headerLink.href = waHref;
             if (headerText) headerText.textContent = formatted;
@@ -1185,6 +1192,8 @@
             if (footerLink) footerLink.href = waHref;
             if (footerText) footerText.textContent = formatted;
             if (modalText) modalText.textContent = formatted;
+            if (cfgInput && document.activeElement !== cfgInput) cfgInput.value = cleanDigits;
+            if (cfgPreview) cfgPreview.textContent = formatted;
         }
 
         /**
@@ -1711,6 +1720,53 @@
             };
         };
 
+        /**
+         * Carga una imagen desde la galería o cámara y la comprime en WebP/JPEG ligero
+         */
+        window.handleGalleryImageUpload = function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                showToast("Por favor selecciona un archivo de imagen válido", true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 640;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+                    document.getElementById("prod-image").value = compressedDataUrl;
+                    updateImagePreview();
+                    showToast("Foto cargada y optimizada desde la galería");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        };
+
         window.resetProductForm = function() {
             document.getElementById("admin-product-form").reset();
             document.getElementById("prod-id").value = "";
@@ -2120,6 +2176,9 @@
 
         // Inicialización de eventos y carga desde Supabase
         document.addEventListener("DOMContentLoaded", () => {
+            loadFallbackFromLocal();
+            syncWhatsAppUI();
+
             document.querySelectorAll(".cat-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
                     document.querySelectorAll(".cat-btn").forEach(b => {
